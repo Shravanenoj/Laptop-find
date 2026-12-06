@@ -1,0 +1,6 @@
+{
+  "name": "LaptopScout",
+  "description": "Find the best laptop deals across Indian online stores with simple filters for CPU brand, price range in INR, RAM, storage, and durability.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

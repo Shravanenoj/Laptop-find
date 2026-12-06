@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">LaptopScout</string>
+    <string name="out_of_stock_notice">Not in stock, if want to buy later, please check again</string>
+</resources>

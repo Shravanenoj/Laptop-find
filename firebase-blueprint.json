@@ -1,0 +1,320 @@
+{
+  "entities": {
+    "UserAccountProfile": {
+      "title": "UserAccountProfile",
+      "description": "Authenticated Google/Gmail account profile synced in Firestore.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the signed-in Google user."
+        },
+        "email": {
+          "type": "string",
+          "description": "Gmail or Google Workspace email address of the signed-in user."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name from the user's Google account."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when the profile was last updated."
+        }
+      },
+      "required": ["userId", "displayName", "createdAt", "updatedAt"]
+    },
+    "SavedPriceDate": {
+      "title": "SavedPriceDate",
+      "description": "A user-saved price-check date (optionally linked to a specific laptop and budget note).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "dateMillis": {
+          "type": "integer",
+          "description": "UTC midnight epoch milliseconds for the saved date."
+        },
+        "dateLabel": {
+          "type": "string",
+          "description": "Human-readable label for the saved date."
+        },
+        "laptopId": {
+          "type": "string",
+          "description": "Optional laptop catalog ID associated with this saved date."
+        },
+        "laptopName": {
+          "type": "string",
+          "description": "Optional laptop display name."
+        },
+        "targetPriceInr": {
+          "type": "integer",
+          "description": "Optional reference price in INR on that date."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional buyer reminder note for this date."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "dateMillis", "dateLabel", "note", "createdAt", "updatedAt"]
+    },
+    "LaptopPreOrder": {
+      "title": "LaptopPreOrder",
+      "description": "A user-created laptop pre-order / purchase reservation for a chosen store and date.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "laptopId": {
+          "type": "string",
+          "description": "Catalog laptop ID being pre-ordered."
+        },
+        "laptopName": {
+          "type": "string",
+          "description": "Display name of the laptop."
+        },
+        "companyName": {
+          "type": "string",
+          "description": "Actual manufacturer company name."
+        },
+        "storeName": {
+          "type": "string",
+          "description": "Chosen Indian retailer / official store."
+        },
+        "priceInr": {
+          "type": "integer",
+          "description": "Quoted INR price for the selected date and store."
+        },
+        "targetDateMillis": {
+          "type": "integer",
+          "description": "UTC midnight epoch millis for the target pre-order date."
+        },
+        "targetDateLabel": {
+          "type": "string",
+          "description": "Human-readable target pre-order date."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["RESERVED", "CANCELLED"],
+          "description": "Current pre-order reservation status."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional delivery or buyer notes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "laptopId",
+        "laptopName",
+        "companyName",
+        "storeName",
+        "priceInr",
+        "targetDateMillis",
+        "targetDateLabel",
+        "status",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AccessoryOrder": {
+      "title": "AccessoryOrder",
+      "description": "A direct in-app accessory order placed using the auto-selected best trusted Indian store.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "orderCode": { "type": "string", "description": "Human-readable order code (e.g. LS-123456)." },
+        "itemsSummary": { "type": "string", "description": "Summary of purchased accessories and quantities." },
+        "primaryAccessoryId": { "type": "string", "description": "Catalog ID of the first accessory in the order." },
+        "primaryAccessoryName": { "type": "string", "description": "Display name of the first accessory in the order." },
+        "primaryStoreName": { "type": "string", "description": "Auto-selected best trusted store name." },
+        "storeSummary": { "type": "string", "description": "Summary of auto-picked trusted stores fulfilling the order." },
+        "itemCount": { "type": "integer", "description": "Total number of accessory units ordered." },
+        "totalPriceInr": { "type": "integer", "description": "Total order price in INR across all items." },
+        "paymentMethod": { "type": "string", "enum": ["UPI", "CARD", "COD", "NETBANKING"], "description": "Selected payment method." },
+        "shippingCity": { "type": "string", "description": "Delivery city or PIN code." },
+        "gstInvoiceRequested": { "type": "boolean", "description": "Whether buyer requested an official GST tax invoice." },
+        "buyerNote": { "type": "string", "description": "Optional delivery note from buyer." },
+        "status": { "type": "string", "enum": ["PLACED", "CANCELLED"], "description": "Current direct order status." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when order was placed." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when order was last updated." }
+      },
+      "required": [
+        "userId", "orderCode", "itemsSummary", "primaryAccessoryId",
+        "primaryAccessoryName", "primaryStoreName", "storeSummary",
+        "itemCount", "totalPriceInr", "paymentMethod", "shippingCity",
+        "gstInvoiceRequested", "buyerNote", "status", "createdAt", "updatedAt"
+      ]
+    },
+    "SubmittedLaptop": {
+      "title": "SubmittedLaptop",
+      "description": "A user-submitted computer checked via Gemini AI with generated store links and benchmark verdict, ready to add to the catalog.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "catalogLaptopId": { "type": "string", "description": "Catalog slug ID when added to LaptopScout." },
+        "laptopName": { "type": "string", "description": "Model name of the submitted computer." },
+        "brand": { "type": "string", "description": "Manufacturer brand." },
+        "chipModel": { "type": "string", "description": "Processor name." },
+        "ramGb": { "type": "integer", "description": "RAM capacity in GB." },
+        "storageGb": { "type": "integer", "description": "SSD capacity in GB." },
+        "estimatedPriceInr": { "type": "integer", "description": "Verified Indian street price in INR." },
+        "singleCoreScore": { "type": "integer", "description": "Geekbench-style single-core score." },
+        "multiCoreScore": { "type": "integer", "description": "Geekbench-style multi-core score." },
+        "gpuScore": { "type": "integer", "description": "Graphics benchmark score." },
+        "aiReviewSummary": { "type": "string", "description": "Gemini AI verification summary of components & value." },
+        "upgradeVerdictText": { "type": "string", "description": "Upgrade longevity recommendation text." },
+        "storeLinksSummary": { "type": "string", "description": "Encoded verified Indian store links and prices." },
+        "primaryStoreUrl": { "type": "string", "description": "Primary trusted store listing URL." },
+        "addedToCatalog": { "type": "boolean", "description": "Whether the user has added this laptop into the main app catalog." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when submitted." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when updated." }
+      },
+      "required": [
+        "userId", "catalogLaptopId", "laptopName", "brand", "chipModel",
+        "ramGb", "storageGb", "estimatedPriceInr", "singleCoreScore",
+        "multiCoreScore", "gpuScore", "aiReviewSummary", "upgradeVerdictText",
+        "storeLinksSummary", "primaryStoreUrl", "addedToCatalog",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "AppUpgradeRequest": {
+      "title": "AppUpgradeRequest",
+      "description": "A user-requested app upgrade verified by Gemini for a real computer and queued for next-day follow-up.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "userIdea": { "type": "string", "description": "What the user wants to upgrade in the app." },
+        "realComputerConfirmed": { "type": "boolean", "description": "Whether Gemini confirmed the upgrade mentions a real, existing computer." },
+        "realComputerName": { "type": "string", "description": "Normalized real computer name." },
+        "manufacturer": { "type": "string", "description": "Computer manufacturer brand." },
+        "verificationNote": { "type": "string", "description": "Gemini verification & hardware check summary." },
+        "nextDayPlan": { "type": "string", "description": "Plain-English next-day upgrade plan to tell the assistant tomorrow." },
+        "status": { "type": "string", "enum": ["READY_NEXT_DAY", "NEEDS_REAL_COMPUTER", "APPLIED"], "description": "Current plan status." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when created." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when updated." }
+      },
+      "required": [
+        "userId", "userIdea", "realComputerConfirmed", "realComputerName",
+        "manufacturer", "verificationNote", "nextDayPlan", "status",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "OwnerMessage": {
+      "title": "OwnerMessage",
+      "description": "In-app message sent from Account or Add page (or 3rd wrong-photo report) directly to the app owner.",
+      "type": "object",
+      "properties": {
+        "senderUserId": { "type": "string", "description": "Sender Firebase Auth UID." },
+        "senderEmail": { "type": "string", "description": "Sender Gmail address." },
+        "senderName": { "type": "string", "description": "Sender display name." },
+        "subject": { "type": "string", "description": "Short message subject or reported laptop/accessory title." },
+        "message": { "type": "string", "description": "Message body for the owner." },
+        "itemId": { "type": "string", "description": "Optional catalog laptop or accessory ID reported." },
+        "itemName": { "type": "string", "description": "Optional reported laptop or accessory display name." },
+        "sourcePage": { "type": "string", "enum": ["ACCOUNT", "ADD_COMPUTER", "PHOTO_REPORT"], "description": "Screen where the message was composed." },
+        "status": { "type": "string", "enum": ["OPEN", "RESOLVED"], "description": "Owner resolution status." },
+        "ownerReply": { "type": "string", "description": "Optional owner reply visible to the sender." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when created." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when updated." }
+      },
+      "required": [
+        "senderUserId", "senderEmail", "senderName", "subject", "message",
+        "sourcePage", "status", "ownerReply", "createdAt", "updatedAt"
+      ]
+    },
+    "OwnerContact": {
+      "title": "OwnerContact",
+      "description": "Private owner phone forwarding contact configuration restricted strictly to the verified app owner.",
+      "type": "object",
+      "properties": {
+        "ownerEmail": { "type": "string", "description": "Verified owner email address." },
+        "personalPhone": { "type": "string", "description": "Owner personal phone number for quick SMS forwarding." },
+        "smsForwardEnabled": { "type": "boolean", "description": "Whether quick SMS forwarding shortcut is enabled in Owner Inbox." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when updated." }
+      },
+      "required": ["ownerEmail", "personalPhone", "smsForwardEnabled", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserAccountProfile"
+      },
+      "description": "Private Google/Gmail user account document scoped strictly to the owner."
+    },
+    "/users/{userId}/saved_dates/{dateId}": {
+      "schema": {
+        "$ref": "#/entities/SavedPriceDate"
+      },
+      "description": "User's saved dates to check laptop prices."
+    },
+    "/users/{userId}/pre_orders/{preOrderId}": {
+      "schema": {
+        "$ref": "#/entities/LaptopPreOrder"
+      },
+      "description": "User's laptop pre-orders & reservation reminders."
+    },
+    "/users/{userId}/accessory_orders/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/AccessoryOrder"
+      },
+      "description": "User's direct in-app accessory & laptop bundle orders."
+    },
+    "/users/{userId}/submitted_laptops/{submissionId}": {
+      "schema": {
+        "$ref": "#/entities/SubmittedLaptop"
+      },
+      "description": "User-submitted computers verified for specs, benchmarks, and store links."
+    },
+    "/users/{userId}/app_upgrades/{upgradeId}": {
+      "schema": {
+        "$ref": "#/entities/AppUpgradeRequest"
+      },
+      "description": "User-requested app upgrades checked by Gemini for real computers and saved for the next day."
+    },
+    "/owner_messages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/OwnerMessage"
+      },
+      "description": "Top-level owner messages readable by the sender or verified app owner for live in-app delivery alerts."
+    },
+    "/app_settings/{settingId}": {
+      "schema": {
+        "$ref": "#/entities/OwnerContact"
+      },
+      "description": "Private app owner settings document (owner_contact) strictly limited to verified app owner."
+    }
+  }
+}

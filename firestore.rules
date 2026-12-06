@@ -1,0 +1,503 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAppOwner() {
+      return isSignedIn() &&
+             request.auth.token.email == 'shravanrenoj@gmail.com' &&
+             request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserAccountProfile(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.displayName is string &&
+             data.displayName.size() >= 1 &&
+             data.displayName.size() <= 100 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 254)) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidSavedPriceDate(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.dateMillis is int &&
+             data.dateMillis > 0 &&
+             data.dateLabel is string &&
+             data.dateLabel.size() >= 1 &&
+             data.dateLabel.size() <= 80 &&
+             (!('laptopId' in data) || (isValidId(data.laptopId) && data.laptopId.size() <= 120)) &&
+             (!('laptopName' in data) || (data.laptopName is string && data.laptopName.size() >= 1 && data.laptopName.size() <= 160)) &&
+             (!('targetPriceInr' in data) || (data.targetPriceInr is int && data.targetPriceInr >= 0 && data.targetPriceInr <= 350000000)) &&
+             data.note is string &&
+             data.note.size() <= 200 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidLaptopPreOrder(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             isValidId(data.laptopId) &&
+             data.laptopId.size() <= 120 &&
+             data.laptopName is string &&
+             data.laptopName.size() >= 1 &&
+             data.laptopName.size() <= 160 &&
+             data.companyName is string &&
+             data.companyName.size() >= 1 &&
+             data.companyName.size() <= 120 &&
+             data.storeName is string &&
+             data.storeName.size() >= 1 &&
+             data.storeName.size() <= 80 &&
+             data.priceInr is int &&
+             data.priceInr >= 1000 &&
+             data.priceInr <= 350000000 &&
+             data.targetDateMillis is int &&
+             data.targetDateMillis > 0 &&
+             data.targetDateLabel is string &&
+             data.targetDateLabel.size() >= 1 &&
+             data.targetDateLabel.size() <= 80 &&
+             data.status in ['RESERVED', 'CANCELLED'] &&
+             data.notes is string &&
+             data.notes.size() <= 300 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidAccessoryOrder(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.orderCode is string &&
+             data.orderCode.size() >= 3 &&
+             data.orderCode.size() <= 32 &&
+             data.itemsSummary is string &&
+             data.itemsSummary.size() >= 1 &&
+             data.itemsSummary.size() <= 300 &&
+             isValidId(data.primaryAccessoryId) &&
+             data.primaryAccessoryId.size() <= 120 &&
+             data.primaryAccessoryName is string &&
+             data.primaryAccessoryName.size() >= 1 &&
+             data.primaryAccessoryName.size() <= 160 &&
+             data.primaryStoreName is string &&
+             data.primaryStoreName.size() >= 1 &&
+             data.primaryStoreName.size() <= 80 &&
+             data.storeSummary is string &&
+             data.storeSummary.size() >= 1 &&
+             data.storeSummary.size() <= 200 &&
+             data.itemCount is int &&
+             data.itemCount >= 1 &&
+             data.itemCount <= 50 &&
+             data.totalPriceInr is int &&
+             data.totalPriceInr >= 100 &&
+             data.totalPriceInr <= 350000000 &&
+             data.paymentMethod in ['UPI', 'CARD', 'COD', 'NETBANKING'] &&
+             data.shippingCity is string &&
+             data.shippingCity.size() >= 1 &&
+             data.shippingCity.size() <= 160 &&
+             data.gstInvoiceRequested is bool &&
+             data.buyerNote is string &&
+             data.buyerNote.size() <= 300 &&
+             data.status in ['PLACED', 'CANCELLED'] &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidSubmittedLaptop(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             isValidId(data.catalogLaptopId) &&
+             data.catalogLaptopId.size() <= 120 &&
+             data.laptopName is string &&
+             data.laptopName.size() >= 1 &&
+             data.laptopName.size() <= 160 &&
+             data.brand is string &&
+             data.brand.size() >= 1 &&
+             data.brand.size() <= 60 &&
+             data.chipModel is string &&
+             data.chipModel.size() >= 1 &&
+             data.chipModel.size() <= 120 &&
+             data.ramGb is int &&
+             data.ramGb >= 1 &&
+             data.ramGb <= 256 &&
+             data.storageGb is int &&
+             data.storageGb >= 32 &&
+             data.storageGb <= 16384 &&
+             data.estimatedPriceInr is int &&
+             data.estimatedPriceInr >= 1000 &&
+             data.estimatedPriceInr <= 350000000 &&
+             data.singleCoreScore is int &&
+             data.singleCoreScore >= 0 &&
+             data.singleCoreScore <= 15000 &&
+             data.multiCoreScore is int &&
+             data.multiCoreScore >= 0 &&
+             data.multiCoreScore <= 80000 &&
+             data.gpuScore is int &&
+             data.gpuScore >= 0 &&
+             data.gpuScore <= 60000 &&
+             data.aiReviewSummary is string &&
+             data.aiReviewSummary.size() >= 1 &&
+             data.aiReviewSummary.size() <= 500 &&
+             data.upgradeVerdictText is string &&
+             data.upgradeVerdictText.size() >= 1 &&
+             data.upgradeVerdictText.size() <= 250 &&
+             data.storeLinksSummary is string &&
+             data.storeLinksSummary.size() >= 1 &&
+             data.storeLinksSummary.size() <= 600 &&
+             data.primaryStoreUrl is string &&
+             data.primaryStoreUrl.size() >= 8 &&
+             data.primaryStoreUrl.size() <= 300 &&
+             data.addedToCatalog is bool &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidAppUpgrade(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.userIdea is string &&
+             data.userIdea.size() >= 1 &&
+             data.userIdea.size() <= 500 &&
+             data.realComputerConfirmed is bool &&
+             data.realComputerName is string &&
+             data.realComputerName.size() >= 1 &&
+             data.realComputerName.size() <= 160 &&
+             data.manufacturer is string &&
+             data.manufacturer.size() >= 1 &&
+             data.manufacturer.size() <= 80 &&
+             data.verificationNote is string &&
+             data.verificationNote.size() >= 1 &&
+             data.verificationNote.size() <= 500 &&
+             data.nextDayPlan is string &&
+             data.nextDayPlan.size() >= 1 &&
+             data.nextDayPlan.size() <= 800 &&
+             data.status in ['READY_NEXT_DAY', 'NEEDS_REAL_COMPUTER', 'APPLIED'] &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidOwnerMessage(data) {
+      return data.senderUserId is string &&
+             data.senderUserId.size() >= 1 &&
+             data.senderUserId.size() <= 128 &&
+             data.senderEmail is string &&
+             data.senderEmail.size() <= 254 &&
+             data.senderName is string &&
+             data.senderName.size() >= 1 &&
+             data.senderName.size() <= 120 &&
+             data.subject is string &&
+             data.subject.size() >= 1 &&
+             data.subject.size() <= 160 &&
+             data.message is string &&
+             data.message.size() >= 1 &&
+             data.message.size() <= 1000 &&
+             (!('itemId' in data) || (isValidId(data.itemId) && data.itemId.size() <= 120)) &&
+             (!('itemName' in data) || (data.itemName is string && data.itemName.size() >= 1 && data.itemName.size() <= 160)) &&
+             data.sourcePage in ['ACCOUNT', 'ADD_COMPUTER', 'PHOTO_REPORT'] &&
+             data.status in ['OPEN', 'RESOLVED'] &&
+             data.ownerReply is string &&
+             data.ownerReply.size() <= 1000 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidOwnerContact(data) {
+      return data.ownerEmail == 'shravanrenoj@gmail.com' &&
+             data.personalPhone is string &&
+             data.personalPhone.size() <= 24 &&
+             data.smsForwardEnabled is bool &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      // PII (email) strictly restricted to the owning user
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'email', 'displayName', 'createdAt', 'updatedAt']) &&
+                       isValidUserAccountProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserAccountProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /saved_dates/{dateId} {
+        allow get: if isOwner(userId) && isValidId(dateId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(dateId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'dateMillis', 'dateLabel', 'note', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'dateMillis', 'dateLabel',
+                           'laptopId', 'laptopName', 'targetPriceInr',
+                           'note', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidSavedPriceDate(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(dateId) &&
+                         isValidSavedPriceDate(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'dateMillis', 'dateLabel', 'laptopId', 'laptopName',
+                           'targetPriceInr', 'note', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(dateId);
+      }
+
+      match /pre_orders/{preOrderId} {
+        allow get: if isOwner(userId) && isValidId(preOrderId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(preOrderId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().status == 'RESERVED' &&
+                         incoming().keys().hasAll([
+                           'userId', 'laptopId', 'laptopName', 'companyName',
+                           'storeName', 'priceInr', 'targetDateMillis',
+                           'targetDateLabel', 'status', 'notes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'laptopId', 'laptopName', 'companyName',
+                           'storeName', 'priceInr', 'targetDateMillis',
+                           'targetDateLabel', 'status', 'notes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidLaptopPreOrder(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(preOrderId) &&
+                         isValidLaptopPreOrder(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().laptopId == existing().laptopId &&
+                         incoming().createdAt == existing().createdAt &&
+                         existing().status != 'CANCELLED' &&
+                         (
+                           (incoming().status == 'CANCELLED' &&
+                             incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+                           (incoming().status == 'RESERVED' &&
+                             incoming().diff(existing()).affectedKeys().hasOnly([
+                               'storeName', 'priceInr', 'targetDateMillis',
+                               'targetDateLabel', 'notes', 'updatedAt'
+                             ]))
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(preOrderId);
+      }
+
+      match /accessory_orders/{orderId} {
+        allow get: if isOwner(userId) && isValidId(orderId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(orderId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().status == 'PLACED' &&
+                         incoming().keys().hasAll([
+                           'userId', 'orderCode', 'itemsSummary', 'primaryAccessoryId',
+                           'primaryAccessoryName', 'primaryStoreName', 'storeSummary',
+                           'itemCount', 'totalPriceInr', 'paymentMethod', 'shippingCity',
+                           'gstInvoiceRequested', 'buyerNote', 'status', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'orderCode', 'itemsSummary', 'primaryAccessoryId',
+                           'primaryAccessoryName', 'primaryStoreName', 'storeSummary',
+                           'itemCount', 'totalPriceInr', 'paymentMethod', 'shippingCity',
+                           'gstInvoiceRequested', 'buyerNote', 'status', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidAccessoryOrder(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(orderId) &&
+                         isValidAccessoryOrder(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         existing().status != 'CANCELLED' &&
+                         incoming().status == 'CANCELLED' &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(orderId);
+      }
+
+      match /submitted_laptops/{submissionId} {
+        allow get: if isOwner(userId) && isValidId(submissionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(submissionId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'catalogLaptopId', 'laptopName', 'brand', 'chipModel',
+                           'ramGb', 'storageGb', 'estimatedPriceInr', 'singleCoreScore',
+                           'multiCoreScore', 'gpuScore', 'aiReviewSummary', 'upgradeVerdictText',
+                           'storeLinksSummary', 'primaryStoreUrl', 'addedToCatalog',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'catalogLaptopId', 'laptopName', 'brand', 'chipModel',
+                           'ramGb', 'storageGb', 'estimatedPriceInr', 'singleCoreScore',
+                           'multiCoreScore', 'gpuScore', 'aiReviewSummary', 'upgradeVerdictText',
+                           'storeLinksSummary', 'primaryStoreUrl', 'addedToCatalog',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidSubmittedLaptop(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(submissionId) &&
+                         isValidSubmittedLaptop(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().catalogLaptopId == existing().catalogLaptopId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'addedToCatalog', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(submissionId);
+      }
+
+      match /app_upgrades/{upgradeId} {
+        allow get: if isOwner(userId) && isValidId(upgradeId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(upgradeId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().status in ['READY_NEXT_DAY', 'NEEDS_REAL_COMPUTER'] &&
+                         incoming().keys().hasAll([
+                           'userId', 'userIdea', 'realComputerConfirmed', 'realComputerName',
+                           'manufacturer', 'verificationNote', 'nextDayPlan', 'status',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'userIdea', 'realComputerConfirmed', 'realComputerName',
+                           'manufacturer', 'verificationNote', 'nextDayPlan', 'status',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidAppUpgrade(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(upgradeId) &&
+                         isValidAppUpgrade(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().userIdea == existing().userIdea &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().status in ['READY_NEXT_DAY', 'APPLIED'] &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(upgradeId);
+      }
+    }
+
+    match /owner_messages/{messageId} {
+      allow get: if isSignedIn() &&
+                    isValidId(messageId) &&
+                    (existing().senderUserId == request.auth.uid || isAppOwner());
+      allow list: if isSignedIn() &&
+                     (resource.data.senderUserId == request.auth.uid || isAppOwner());
+
+      allow create: if isSignedIn() &&
+                       isValidId(messageId) &&
+                       incoming().senderUserId == request.auth.uid &&
+                       incoming().status == 'OPEN' &&
+                       incoming().ownerReply == '' &&
+                       incoming().keys().hasAll([
+                         'senderUserId', 'senderEmail', 'senderName', 'subject', 'message',
+                         'sourcePage', 'status', 'ownerReply', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'senderUserId', 'senderEmail', 'senderName', 'subject', 'message',
+                         'itemId', 'itemName', 'sourcePage', 'status', 'ownerReply',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidOwnerMessage(incoming());
+
+      allow update: if isAppOwner() &&
+                       isValidId(messageId) &&
+                       isValidOwnerMessage(incoming()) &&
+                       incoming().senderUserId == existing().senderUserId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().message == existing().message &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'status', 'ownerReply', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() &&
+                       isValidId(messageId) &&
+                       (existing().senderUserId == request.auth.uid || isAppOwner());
+    }
+
+    match /app_settings/{settingId} {
+      allow get, list: if isAppOwner();
+      allow create, update: if isAppOwner() &&
+                               settingId == 'owner_contact' &&
+                               incoming().keys().hasAll([
+                                 'ownerEmail', 'personalPhone', 'smsForwardEnabled', 'updatedAt'
+                               ]) &&
+                               incoming().keys().hasOnly([
+                                 'ownerEmail', 'personalPhone', 'smsForwardEnabled', 'updatedAt'
+                               ]) &&
+                               isValidOwnerContact(incoming());
+      allow delete: if false;
+    }
+  }
+}
